@@ -10,8 +10,7 @@ __pycache__/
 venv/
 env/
 
-# Training outputs and logs
-runs/
+# Training logs
 logs/
 tensorboard.log
 *.log
@@ -38,6 +37,11 @@ test_trajectory_data/
 *.onnx
 *.engine
 *.wts
+
+# Allow training outputs in runs/, including weights tracked by Git LFS
+!runs/
+!runs/**/*
+!runs/**/*.pt
 
 # Office temp files
 ~$*.docx
