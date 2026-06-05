@@ -1,0 +1,72 @@
+# 实验配置文件 - 用于对比4种训练模式
+
+# 基础配置
+base:
+  data: data/mydata.yaml
+  cfg: models/yolov5s.yaml
+  weights: yolov5s.pt
+  epochs: 300
+  batch_size: 16
+  imgsz: 640
+  device: '0'
+  workers: 8
+  hyp: data/hyps/hyp.scratch.yaml
+  project: runs/comparison
+  val_interval: 5
+
+# 实验1: 单模态 + 无蒸馏 (Baseline)
+experiment_1_single_baseline:
+  name: single_baseline
+  multimodal: False
+  distillation: False
+  description: "单模态基线模型，不使用知识蒸馏"
+
+# 实验2: 单模态 + 知识蒸馏
+experiment_2_single_kd:
+  name: single_kd
+  multimodal: False
+  distillation: True
+  teacher_weights: yolov5l.pt  # 使用更大的模型作为教师
+  teacher_cfg: models/yolov5l.yaml
+  distill_weight: 10.0
+  description: "单模态模型，使用YOLOv5l作为教师进行知识蒸馏"
+
+# 实验3: 多模态 + 无蒸馏
+experiment_3_multimodal_baseline:
+  name: multimodal_baseline
+  multimodal: True
+  distillation: False
+  modal_data: data/thermal  # 热红外数据路径
+  modal_channels: 1
+  fusion_type: attention  # concat, attention, cross_attention
+  fusion_layers: [2, 4, 6]
+  description: "多模态模型（RGB+热红外），不使用知识蒸馏"
+
+# 实验4: 多模态 + 知识蒸馏
+experiment_4_multimodal_kd:
+  name: multimodal_kd
+  multimodal: True
+  distillation: True
+  modal_data: data/thermal
+  modal_channels: 1
+  fusion_type: attention
+  fusion_layers: [2, 4, 6]
+  teacher_weights: yolov5l.pt
+  teacher_cfg: models/yolov5l.yaml
+  distill_weight: 10.0
+  description: "多模态模型（RGB+热红外），使用YOLOv5l作为教师进行知识蒸馏"
+
+# 数据增强配置（可选）
+augmentation:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  mixup: 0.0

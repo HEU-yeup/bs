@@ -1,0 +1,44 @@
+# YOLOv5 多模态训练 - GPU版本依赖
+# 适用于 NVIDIA GPU + CUDA 11.8
+
+
+
+# 基础科学计算
+numpy>=1.18.5,<1.25.0
+scipy>=1.4.1
+pandas>=1.1.4
+
+# 计算机视觉
+opencv-python>=4.1.2
+Pillow>=7.1.2
+
+# 数据处理和可视化
+matplotlib>=3.2.2
+seaborn>=0.11.0
+
+# 配置和工具
+PyYAML>=5.3.1
+requests>=2.23.0
+tqdm>=4.41.0
+
+# 机器学习工具
+scikit-learn>=0.24.0
+tensorboard>=2.4.1
+
+# YOLO特定依赖
+thop>=0.1.1
+psutil>=5.8.0
+ultralytics>=8.3.0
+
+# GPU加速相关
+# nvidia-ml-py3>=7.352.0  # NVIDIA GPU监控
+
+# 开发工具
+ipython>=7.0.0
+jupyter>=1.0.0
+
+# 轨迹预测
+networkx>=2.5
+
+# 数据格式
+h5py>=3.1.0

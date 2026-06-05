@@ -1,0 +1,8 @@
+# Minimal dependencies for YOLO11 training/inference in this repo.
+# Recommended Python: 3.10 or 3.11 (3.12 may work, but 3.10/3.11 is more stable).
+
+pip>=24.0
+setuptools>=70.0.0
+wheel>=0.43.0
+ultralytics>=8.3.0
+opencv-python>=4.8.0

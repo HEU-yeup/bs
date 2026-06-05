@@ -1,0 +1,3 @@
+ADE: 71.6025
+FDE: 76.2854
+Success Rate: 0.5703

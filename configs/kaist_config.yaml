@@ -1,0 +1,155 @@
+# KAIST数据集配置 - 统一实验设置
+
+# 基础配置 - 所有实验共享
+base:
+  data: data/kaist.yaml
+  cfg: models/yolov5s.yaml
+  weights: yolov5s.pt  # 统一使用COCO预训练
+  epochs: 200  # 统一200轮
+  batch_size: 40  # RTX 4090 24GB显存，大幅增加batch size
+  imgsz: 640
+  device: '0'
+  workers: 8  # 增加数据加载线程，加速训练
+  hyp: data/hyps/hyp.scratch.yaml
+  project: runs/kaist_unified_experiments
+  val_interval: 10  # 减少验证频率，专注训练速度
+  cache: ram  # 缓存数据到内存，大幅加速
+  exist_ok: False  # 强制创建新目录，不覆盖
+  ema: True
+  name: ''
+  world_size: 1
+  local_rank: -1
+  rect: False
+  resume: False  # 禁用恢复训练，从头开始
+  nosave: False
+  noval: False
+  noautoanchor: False
+  evolve: False
+  bucket: ''
+  image_weights: False
+  multi_scale: False
+  single_cls: False
+  adam: False
+  sync_bn: False
+  linear_lr: True  # 统一使用线性学习率
+  label_smoothing: 0.0
+  patience: 40  # 统一早停策略
+  freeze: 0
+  save_period: -1
+  seed: 42  # 统一随机种子，确保可重现
+  upload_dataset: False
+  bbox_interval: -1
+  artifact_alias: 'latest'
+  quad: False
+  # 统一学习率策略
+  lr0: 0.01  # 统一初始学习率
+  lrf: 0.1   # 统一最终学习率比例
+  warmup_epochs: 3  # 统一warmup
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+
+# 实验1: 单模态RGB基线
+exp1_single_baseline:
+  name: single_baseline
+  multimodal: False
+  distillation: False
+  description: "单模态RGB基线 - 统一设置"
+
+# 实验2: 单模态RGB + 知识蒸馏 (剪枝模型恢复训练)
+exp2_single_kd:
+  name: single_kd
+  multimodal: False
+  distillation: True
+  # 学生模型：剪枝后的v5s
+  weights: runs/kaist_experiments/pruned_models/v5s_pruned_0.4.pt
+  # 教师模型：训练好的完整单模态v5s
+  teacher_weights: runs/kaist_experiments/single_baseline2/weights/best.pt
+  teacher_cfg: models/yolov5s.yaml
+  distill_weight: 0.5
+  batch_size: 20  # 蒸馏实验，24GB显存可以用更大batch
+  description: "剪枝v5s学生 + 完整v5s教师知识蒸馏 - 统一设置"
+
+# 实验3: 多模态RGB+热红外基线
+exp3_multimodal_baseline:
+  name: multimodal_baseline
+  multimodal: True
+  distillation: False
+  modal_data: dataset/images_thermal
+  modal_channels: 1
+  fusion_type: attention
+  fusion_layers: [2, 4]
+  description: "多模态(RGB+热红外)基线 - 统一设置"
+
+# 实验4: 多模态RGB+热红外 + 知识蒸馏 (改进版)
+exp4_multimodal_kd:
+  name: multimodal_kd_improved
+  multimodal: True
+  distillation: True
+  modal_data: dataset/images_thermal
+  modal_channels: 1
+  fusion_type: attention
+  fusion_layers: [2, 4]
+  # 学生模型：多模态v5s (从COCO预训练开始)
+  weights: yolov5s.pt
+  # 教师模型：训练好的多模态基线模型 (同模态)
+  teacher_weights: runs/kaist_unified_experiments/multimodal_baseline/weights/best.pt
+  teacher_cfg: models/yolov5s.yaml
+  teacher_multimodal: True  # 教师也是多模态
+  teacher_modal_data: dataset/images_thermal
+  teacher_modal_channels: 1
+  teacher_fusion_type: attention
+  teacher_fusion_layers: [2, 4]
+  distill_weight: 0.3  # 降低蒸馏权重，给学生更多自主学习空间
+  batch_size: 40  # 大幅增加，充分利用24GB显存
+  description: "多模态学生 + 多模态教师蒸馏 - 同模态指导"
+
+# 实验5: 渐进式多模态蒸馏 (新增)
+exp5_progressive_kd:
+  name: multimodal_progressive_kd
+  multimodal: True
+  distillation: True
+  modal_data: dataset/images_thermal
+  modal_channels: 1
+  fusion_type: attention
+  fusion_layers: [2, 4]
+  # 学生模型：从多模态基线开始微调
+  weights: runs/kaist_unified_experiments/multimodal_baseline/weights/best.pt
+  # 教师模型：更强的单模态模型
+  teacher_weights: runs/kaist_unified_experiments/single_baseline/weights/best.pt
+  teacher_cfg: models/yolov5s.yaml
+  distill_weight: 0.2  # 很小的蒸馏权重，主要用于微调
+  epochs: 200  # 统一200轮，与其他实验保持一致
+  lr0: 0.001  # 较小学习率，精细调整
+  batch_size: 42  # 最大化利用24GB显存
+  description: "渐进式蒸馏 - 多模态基线 + 单模态知识微调"
+
+# 轨迹预测配置（优化版）
+trajectory:
+  obs_len: 8
+  pred_len: 12
+  model_type: social_lstm
+  hidden_size: 128
+  embedding_size: 64
+  num_layers: 1
+  dropout: 0.1
+  learning_rate: 0.001
+  batch_size: 128  # 增大batch size，充分利用RTX 4090
+  epochs: 80  # 适合轨迹预测的轮数 (vs 200 for detection)
+  patience: 15  # 早停策略
+  weight_decay: 0.0001  # 正则化 (1e-4)
+  lr_scheduler: true  # 学习率调度
+
+# 数据增强配置（统一）
+augmentation:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.3
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  mixup: 0.0

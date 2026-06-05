@@ -1,0 +1,44 @@
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training outputs and logs
+runs/
+logs/
+tensorboard.log
+*.log
+
+# Datasets and generated artifacts
+data/
+dataset/
+dataset_yolo11_multimodal/
+deliverables_assets/
+complete_trajectory_analysis/
+improved_trajectory_results/
+robust_trajectory_analysis/
+test_detection/
+test_exp3_results/
+test_multimodal_detection/
+test_pipeline_detection/
+test_single_detection/
+test_standard_detection/
+test_trajectory_data/
+
+# Model weights and export artifacts
+*.pt
+*.pth
+*.onnx
+*.engine
+*.wts
+
+# Office temp files
+~$*.docx
+~$*.pptx
